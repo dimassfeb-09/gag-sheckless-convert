@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Number Converter + Tax</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: #f4f7fb; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100vh; 
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      width: 420px;
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #333; }
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 15px;
+      font-weight: 500;
+      color: #555;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      border-color: #4a90e2;
+      outline: none;
+      box-shadow: 0 0 5px rgba(74,144,226,0.3);
+    }
+    button {
+      background: #4a90e2;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+    button:hover { background: #357ab8; }
+    .result {
+      margin-top: 20px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #222;
+      background: #f0f4ff;
+      padding: 15px;
+      border-radius: 10px;
+      word-wrap: break-word;
+      white-space: pre-line;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Konversi Angka Notasi Singkat + Tax</h2>
+
+    <label for="number">Masukkan angka:</label>
+    <input type="number" id="number" placeholder="contoh: 25" step="any">
+
+    <label for="notation">Pilih notasi:</label>
+    <select id="notation">
+      <option value="3">K - Thousand</option>
+      <option value="6">M - Million</option>
+      <option value="9">B - Billion</option>
+      <option value="12">T - Trillion</option>
+      <option value="15">Qa - Quadrillion</option>
+      <option value="18">Qi - Quintillion</option>
+      <option value="21">SX - Sextillion</option>
+      <option value="24">SP - Septillion</option>
+      <option value="27">O - Octillion</option>
+      <option value="30">N - Nonillion</option>
+      <option value="33">D - Decillion</option>
+    </select>
+
+    <label for="tax">Masukkan tax (%):</label>
+    <input type="number" id="tax" placeholder="contoh: 10" step="any">
+
+    <button onclick="convertNumber()">Convert</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const notations = {
+      3: "K", 6: "M", 9: "B", 12: "T", 15: "Qa",
+      18: "Qi", 21: "SX", 24: "SP", 27: "O",
+      30: "N", 33: "D"
+    };
+
+    function formatFull(value) {
+  // Biar gak pakai e+ notation & tanpa koma
+  return value.toLocaleString("fullwide", { useGrouping: false });
+}
+
+function formatShort(value) {
+  let zeros = 0;
+  for (let z of Object.keys(notations)) {
+    if (value >= Math.pow(10, z)) zeros = z;
+  }
+  const shortVal = value / Math.pow(10, zeros);
+  return shortVal.toFixed(2).replace(/\.00$/, "") + " " + (notations[zeros] || "");
+}
+
+function convertNumber() {
+  const num = parseFloat(document.getElementById("number").value);
+  const zeros = parseInt(document.getElementById("notation").value);
+  const tax = parseFloat(document.getElementById("tax").value);
+
+  if (isNaN(num)) {
+    document.getElementById("result").textContent = "Masukkan angka valid!";
+    return;
+  }
+
+  const base = num * Math.pow(10, zeros);
+  let resultText = "Hasil asli:\n" 
+    + formatFull(base) + " (" + num + " " + notations[zeros] + ")";
+
+if (!isNaN(tax)) {
+  const total = base / (1 - tax / 100); // rumus balik, bukan tambah %
+  resultText += "\n\nDengan tax " + tax + "%:";
+  resultText += "\nHarus input = " + formatFull(total);
+  resultText += "\n≈ " + formatShort(total);
+}
+
+  document.getElementById("result").textContent = resultText;
+}
+
+  </script>
+</body>
+</html>
